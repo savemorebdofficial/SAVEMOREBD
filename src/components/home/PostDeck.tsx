@@ -37,7 +37,7 @@ export function PostDeck({ posts, index, onNext, onPrev, ...rest }: PostDeckProp
 
   return (
     <div
-      className="relative mx-auto w-full max-w-[min(28rem,calc(100dvh-19rem))] touch-pan-y select-none pb-[7rem]"
+      className="relative mx-auto w-full max-w-md touch-pan-y select-none pb-[7rem]"
       onPointerDown={(e) => (startX.current = e.clientX)}
       onPointerUp={(e) => {
         if (startX.current === null) return;
