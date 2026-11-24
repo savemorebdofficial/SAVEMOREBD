@@ -107,7 +107,7 @@ export function DeckCard({
         </div>
         {!muted && !preview && <ItemMenu type="post" id={post.id} className="-mr-2" />}
       </header>
-      <div className="relative aspect-[4/5]">
+      <div className="relative aspect-[4/5] max-h-[max(11rem,calc(100dvh-23rem))] w-full md:max-h-[60dvh]">
         <Media src={post.image_url} type={post.media_type} alt={post.headline} className="absolute inset-0 size-full" />
         {post.bank_card && (
           <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-card/95 py-1 pr-3 pl-1 text-[0.65rem] font-bold text-foreground shadow-card">

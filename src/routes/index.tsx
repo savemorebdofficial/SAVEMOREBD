@@ -58,16 +58,16 @@ function HomePage() {
   const locationName = destinations.data?.find((d) => d.id === location)?.name ?? "All places";
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-6 md:px-8 md:pt-12">
+    <div className="mx-auto max-w-6xl px-5 pt-4 md:px-8 md:pt-12">
       <PublisherStudio kind="post" floating />
-      <div className="mb-6 flex flex-wrap items-center gap-2 md:mb-8">
+      <div className="mb-4 flex flex-wrap items-center gap-2 md:mb-8">
         <PlacePicker places={destinations.data ?? []} value={location} onChange={(id) => { setLocation(id); setIndex(0); }} />
         <CardPicker cards={cards.data ?? []} selected={selectedCards} myCards={myCards} onChange={(next) => { setSelectedCards(next); setIndex(0); }} />
       </div>
 
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:items-start md:gap-14 lg:gap-20">
         <section className="md:sticky md:top-28">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
             {current ? `${current.category} · ${locationName}` : locationName}
           </p>
           {posts.isPending ? (
@@ -75,12 +75,12 @@ function HomePage() {
           ) : (
             <h1
               key={current?.id ?? "empty"}
-              className="font-display text-[2.4rem] leading-[1.02] font-black tracking-tight uppercase animate-in fade-in slide-in-from-bottom-2 duration-500 md:text-7xl"
+              className="font-display text-[1.7rem] leading-[1.05] font-black tracking-tight uppercase animate-in fade-in slide-in-from-bottom-2 duration-500 md:text-7xl"
             >
               {current?.headline ?? "No deals here yet"}
             </h1>
           )}
-          <div className="mt-4 flex justify-end md:justify-start">
+          <div className="mt-1 flex justify-end md:mt-4 md:justify-start">
             <FilterMenu options={postCategories} value={category} onChange={(c) => { setCategory(c); setIndex(0); }} />
           </div>
           {current && (
