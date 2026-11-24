@@ -10,7 +10,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Save More helps travellers in Bangladesh find card rewards, cashback and travel deals, so every trip and outing costs less. Founded by Mohammed Famid.",
+          "Save More helps travellers in Bangladesh find card rewards, cashback and travel deals, so every trip and outing costs less. Created by Mohammed Famid.",
       },
       { property: "og:title", content: "About Us — Save More" },
       {
@@ -58,13 +58,13 @@ function AboutPage() {
       </section>
 
       <section aria-labelledby="founder-heading" className="mt-10 rounded-3xl bg-header p-6 text-header-foreground shadow-card md:p-8">
-        <h2 id="founder-heading" className="font-display text-sm font-black tracking-widest text-header-muted uppercase">A note from our founder</h2>
+        <h2 id="founder-heading" className="font-display text-sm font-black tracking-widest text-header-muted uppercase">A note from our creator</h2>
         <blockquote className="mt-4 font-display text-lg leading-relaxed md:text-xl">
           “Saving should feel simple. Our promise is to show you honest offers, clearly, so you can
           spend less and enjoy more of every journey.”
         </blockquote>
         <p className="mt-5 font-display font-bold">Mohammed Famid</p>
-        <p className="text-sm text-header-muted">Founder, Save More</p>
+        <p className="text-sm text-header-muted">Creator of Save More</p>
       </section>
 
       <Button asChild className="mt-8 h-11 rounded-full bg-accent px-6 text-accent-foreground hover:bg-accent/90">
