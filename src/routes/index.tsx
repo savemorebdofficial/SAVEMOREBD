@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { PostDeck } from "@/components/home/PostDeck";
 import { FilterMenu } from "@/components/home/FilterMenu";
@@ -8,7 +8,8 @@ import { bankCardsQuery, destinationsQuery, likeCountsQuery, postCategories, pos
 import { matchesSelectedCards } from "@/lib/card-filters";
 import { useInteractionActions } from "@/hooks/use-interactions";
 import { useMyCards } from "@/hooks/use-my-cards";
-import { Button } from "@/components/ui/button";
+import { PlacePicker } from "@/components/shared/PlacePicker";
+import { CardPicker } from "@/components/shared/CardPicker";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { PublisherStudio } from "@/components/publishing/PublisherStudio";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/")({
       { title: "Save More — verified travel deals from real businesses" },
       { name: "description", content: "Swipe through verified hotels, resorts and airlines posting real savings on trips across Bangladesh and beyond." },
       { property: "og:title", content: "Save More — verified travel deals from real businesses" },
-      { property: "og:description", content: "Verified businesses post real savings. Pick your city and swipe." },
+      { property: "og:description", content: "Verified businesses post real savings. Pick your place and cards, then swipe." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -39,24 +40,6 @@ function HomePage() {
   const likes = useQuery(likeCountsQuery("post"));
   const { like, isLiked } = useInteractionActions();
 
-  const toggleCard = (cardId: string) => {
-    setSelectedCards((current) => {
-      const next = new Set(current);
-      if (next.has(cardId)) next.delete(cardId);
-      else next.add(cardId);
-      return next;
-    });
-    setIndex(0);
-  };
-  const toggleMyCards = () => {
-    setSelectedCards((current) => {
-      const allMyCardsSelected = myCards.size > 0 && Array.from(myCards).every((id) => current.has(id));
-      return allMyCardsSelected ? new Set() : new Set(myCards);
-    });
-    setIndex(0);
-  };
-  const myCardsSelected = myCards.size > 0 && Array.from(myCards).every((id) => selectedCards.has(id));
-
   const list = useMemo(
     () =>
       (posts.data ?? []).filter(
@@ -72,69 +55,14 @@ function HomePage() {
   const next = () => setIndex((i) => (i + 1) % Math.max(list.length, 1));
   const prev = () => setIndex((i) => (i - 1 + list.length) % Math.max(list.length, 1));
 
-  const locationOptions = ["All places", ...(destinations.data ?? []).map((d) => d.name)];
   const locationName = destinations.data?.find((d) => d.id === location)?.name ?? "All places";
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-6 md:px-8 md:pt-12">
       <PublisherStudio kind="post" floating />
-      <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-1 md:mb-8" aria-label="Choose a place">
-        <MapPin className="size-4 shrink-0 text-muted-foreground" />
-        {locationOptions.map((name) => {
-          const id = name === "All places" ? "all" : destinations.data?.find((d) => d.name === name)?.id ?? "all";
-          const on = id === location;
-          return (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={on}
-              onClick={() => { setLocation(id); setIndex(0); }}
-              className={cn(
-                "h-8 shrink-0 rounded-full px-3.5 text-xs font-bold transition-colors",
-                on ? "bg-header text-header-foreground" : "border border-outline-strong bg-card text-foreground hover:bg-muted",
-              )}
-            >
-              {name}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-1" aria-label="Filter posts by card">
-        <span className="shrink-0 text-xs font-semibold text-muted-foreground">Cards</span>
-        {myCards.size > 0 && (
-          <Button
-            type="button"
-            size="sm"
-            variant={myCardsSelected ? "default" : "outline"}
-            aria-pressed={myCardsSelected}
-            onClick={toggleMyCards}
-            className="h-8 shrink-0 rounded-full px-3 text-xs"
-          >
-            Your cards
-          </Button>
-        )}
-        {(cards.data ?? []).map((card) => {
-          const selected = selectedCards.has(card.id);
-          return (
-            <Button
-              key={card.id}
-              type="button"
-              size="sm"
-              variant={selected ? "default" : "outline"}
-              aria-pressed={selected}
-              onClick={() => toggleCard(card.id)}
-              className="h-8 max-w-56 shrink-0 rounded-full px-3 text-xs"
-            >
-              <span className="truncate">{card.bank} · {card.name}</span>
-            </Button>
-          );
-        })}
-        {selectedCards.size > 0 && (
-          <Button type="button" size="sm" variant="ghost" onClick={() => { setSelectedCards(new Set()); setIndex(0); }} className="h-8 shrink-0 px-2 text-xs">
-            Clear
-          </Button>
-        )}
+      <div className="mb-6 flex flex-wrap items-center gap-2 md:mb-8">
+        <PlacePicker places={destinations.data ?? []} value={location} onChange={(id) => { setLocation(id); setIndex(0); }} />
+        <CardPicker cards={cards.data ?? []} selected={selectedCards} myCards={myCards} onChange={(next) => { setSelectedCards(next); setIndex(0); }} />
       </div>
 
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:items-start md:gap-14 lg:gap-20">

@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 import { PublisherAccount } from "@/components/publishing/PublisherAccount";
 import { Media } from "@/components/shared/Media";
 import { RoundPhotoPicker } from "@/components/shared/RoundPhotoPicker";
+import { BankLogo } from "@/components/shared/BankLogo";
+import { groupByBank } from "@/lib/card-filters";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
@@ -244,30 +246,6 @@ function MyCards() {
         </div>
       )}
     </section>
-  );
-}
-
-type CardRow = { id: string; bank: string; name: string; network: string | null; image_url: string | null; business: { logo_url: string | null } | null };
-
-/* Cards grouped under their bank, keeping the catalogue order. */
-function groupByBank(cards: CardRow[]) {
-  const groups = new Map<string, { bank: string; logo: string | null; cards: CardRow[] }>();
-  for (const c of cards) {
-    const g = groups.get(c.bank) ?? { bank: c.bank, logo: null, cards: [] };
-    g.logo ??= c.business?.logo_url ?? null;
-    g.cards.push(c);
-    groups.set(c.bank, g);
-  }
-  return [...groups.values()];
-}
-
-function BankLogo({ bank, logo }: { bank: string; logo: string | null }) {
-  if (logo) return <Media src={logo} alt={`${bank} logo`} className="size-14 shrink-0 rounded-full border border-border bg-card" />;
-  const initials = bank.split(/[\s-]+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
-  return (
-    <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-header font-display text-sm font-black text-header-foreground">
-      {initials}
-    </span>
   );
 }
 

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CreditCard, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import heroImg from "@/assets/discover-hero.jpg";
 import { bankCardsQuery, offerTags, offersQuery } from "@/lib/api";
@@ -10,7 +10,7 @@ import { CardBadge } from "@/components/shared/CardBadge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { PublisherStudio } from "@/components/publishing/PublisherStudio";
-import { Button } from "@/components/ui/button";
+import { CardPicker } from "@/components/shared/CardPicker";
 import { matchesSelectedCards } from "@/lib/card-filters";
 
 export const Route = createFileRoute("/discover")({
@@ -36,22 +36,6 @@ function DiscoverPage() {
   const myCards = useMyCards();
 
   const toggle = (f: string) => setActive((cur) => (cur.includes(f) ? cur.filter((x) => x !== f) : [...cur, f]));
-  const toggleCard = (cardId: string) => {
-    setSelectedCards((current) => {
-      const next = new Set(current);
-      if (next.has(cardId)) next.delete(cardId);
-      else next.add(cardId);
-      return next;
-    });
-  };
-  const toggleMyCards = () => {
-    setSelectedCards((current) => {
-      const allMyCardsSelected = myCards.size > 0 && Array.from(myCards).every((id) => current.has(id));
-      return allMyCardsSelected ? new Set() : new Set(myCards);
-    });
-  };
-  const myCardsSelected = myCards.size > 0 && Array.from(myCards).every((id) => selectedCards.has(id));
-
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (offers.data ?? [])
@@ -120,36 +104,9 @@ function DiscoverPage() {
             })}
           </div>
 
-          <p className="mt-5 flex items-center gap-1.5 text-[0.7rem] font-semibold"><CreditCard className="size-3.5" /> Pay with</p>
-          <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-            {myCards.size > 0 && (
-              <Button
-                type="button"
-                size="sm"
-                variant={myCardsSelected ? "default" : "outline"}
-                aria-pressed={myCardsSelected}
-                onClick={toggleMyCards}
-                className="h-8 shrink-0 rounded-full px-3 text-[0.7rem] font-bold md:text-xs"
-              >
-                Your cards
-              </Button>
-            )}
-            {(cards.data ?? []).map((c) => {
-              const on = selectedCards.has(c.id);
-              return (
-                <Button
-                  key={c.id}
-                  type="button"
-                  size="sm"
-                  variant={on ? "default" : "outline"}
-                  aria-pressed={on}
-                  onClick={() => toggleCard(c.id)}
-                  className={cn("h-8 shrink-0 rounded-full px-3 text-[0.7rem] font-bold md:text-xs", myCards.has(c.id) && !on && "border-accent")}
-                >
-                  <span className="max-w-48 truncate">{c.bank} · {c.name}</span>{myCards.has(c.id) ? " ★" : ""}
-                </Button>
-              );
-            })}
+          <p className="mt-5 text-[0.7rem] font-semibold">Pay with</p>
+          <div className="mt-2">
+            <CardPicker cards={cards.data ?? []} selected={selectedCards} myCards={myCards} onChange={setSelectedCards} label="Choose cards" />
           </div>
         </div>
       </section>
