@@ -18,6 +18,7 @@ import { bankCardsQuery, offersQuery, postsQuery, tipsQuery } from "@/lib/api";
 import { resolveImage } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { PublisherAccount } from "@/components/publishing/PublisherAccount";
+import { Media } from "@/components/shared/Media";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
@@ -175,28 +176,73 @@ function MyCards() {
     <section aria-labelledby="cards-heading" className="rounded-3xl border border-outline-strong bg-card p-5">
       <h2 id="cards-heading" className="flex items-center gap-2 font-display text-lg font-bold"><CreditCard className="size-5" /> My Cards</h2>
       <p className="mt-1 text-xs text-muted-foreground">Pick the cards you carry. Matching offers show first on Discover. We only store the card type — never numbers or PINs.</p>
-      <div className="mt-4 grid gap-2">
-        {(cards.data ?? []).map((c) => {
-          const on = mine.has(c.id);
-          return (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={on}
-              disabled={toggle.isPending}
-              onClick={() => toggle.mutate(c.id)}
-              className={cn(
-                "flex items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition-colors",
-                on ? "border-header bg-header text-header-foreground" : "border-border hover:bg-muted",
-              )}
-            >
-              {c.name}
-              {on && <Check className="size-4 text-accent" />}
-            </button>
-          );
-        })}
+      <div className="mt-4 grid gap-4">
+        {groupByBank(cards.data ?? []).map((g) => (
+          <div key={g.bank} className="grid gap-2">
+            <div className="flex items-center gap-3">
+              <BankLogo bank={g.bank} logo={g.logo} />
+              <p className="font-display text-sm font-bold">{g.bank}</p>
+              <span className="ml-auto text-xs text-muted-foreground">{g.cards.length} {g.cards.length === 1 ? "card" : "cards"}</span>
+            </div>
+            <div className="grid gap-2 pl-[3.25rem]">
+              {g.cards.map((c) => {
+                const on = mine.has(c.id);
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={on}
+                    disabled={toggle.isPending}
+                    onClick={() => toggle.mutate(c.id)}
+                    className={cn(
+                      "flex items-center gap-3 rounded-2xl border px-3 py-2.5 text-left text-sm font-semibold transition-colors",
+                      on ? "border-header bg-header text-header-foreground" : "border-border hover:bg-muted",
+                    )}
+                  >
+                    {c.image_url ? (
+                      <Media src={c.image_url} alt="" className="h-7 w-11 shrink-0 rounded-md" />
+                    ) : (
+                      <span className={cn("flex h-7 w-11 shrink-0 items-center justify-center rounded-md", on ? "bg-header-foreground/10" : "bg-muted")}>
+                        <CreditCard className="size-4" />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate">{c.name}</span>
+                      {c.network && <span className={cn("block text-[0.7rem] font-medium", on ? "text-header-muted" : "text-muted-foreground")}>{c.network}</span>}
+                    </span>
+                    {on && <Check className="size-4 shrink-0 text-accent" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
     </section>
+  );
+}
+
+type CardRow = { id: string; bank: string; name: string; network: string | null; image_url: string | null; business: { logo_url: string | null } | null };
+
+/* Cards grouped under their bank, keeping the catalogue order. */
+function groupByBank(cards: CardRow[]) {
+  const groups = new Map<string, { bank: string; logo: string | null; cards: CardRow[] }>();
+  for (const c of cards) {
+    const g = groups.get(c.bank) ?? { bank: c.bank, logo: null, cards: [] };
+    g.logo ??= c.business?.logo_url ?? null;
+    g.cards.push(c);
+    groups.set(c.bank, g);
+  }
+  return [...groups.values()];
+}
+
+function BankLogo({ bank, logo }: { bank: string; logo: string | null }) {
+  if (logo) return <Media src={logo} alt={`${bank} logo`} className="size-10 shrink-0 rounded-full border border-border bg-card" />;
+  const initials = bank.split(/[\s-]+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
+  return (
+    <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-header font-display text-xs font-black text-header-foreground">
+      {initials}
+    </span>
   );
 }
 

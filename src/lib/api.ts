@@ -29,7 +29,7 @@ export const destinationsQuery = queryOptions({
 export const bankCardsQuery = queryOptions({
   queryKey: ["bank_cards"],
   queryFn: async () =>
-    must(await supabase.from("bank_cards").select("id, slug, bank, name, network, image_url, business_id").order("sort_order")),
+    must(await supabase.from("bank_cards").select("id, slug, bank, name, network, image_url, business_id, business:businesses(logo_url)").order("sort_order")),
   staleTime: 5 * 60_000,
 });
 
