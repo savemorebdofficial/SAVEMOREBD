@@ -1,17 +1,89 @@
 {
-  "source": "code-archive (Lovable project export: saving-is-craving-studio)",
-  "capabilities": [
-    {"capability": "code", "source": "TanStack Start app (routes, components, hooks, lib)", "outcome": "migrate", "status": "pending", "next_action": "Copy source into project, keep target TanStack versions"},
-    {"capability": "schema", "source": "drizzle/migrations 0000-0014 (Postgres + RLS)", "outcome": "migrate", "status": "pending", "next_action": "Apply as Lovable Cloud migrations"},
-    {"capability": "records", "source": "starter rows inside migrations; live rows not exported", "outcome": "migrate", "status": "pending", "next_action": "Seed rows come with migrations; request CSV exports of live tables after preview"},
-    {"capability": "auth identities", "source": "Lovable Cloud auth (email + Google OAuth)", "outcome": "migrate", "status": "pending", "next_action": "Request user export (ids + emails) after preview"},
-    {"capability": "authorization", "source": "user_roles, publisher_access, business_members, RLS", "outcome": "migrate", "status": "pending", "next_action": "Recreated by migrations"},
-    {"capability": "uploaded file bytes", "source": "private 'media' storage bucket", "outcome": "migrate", "status": "pending", "next_action": "Bucket recreated; existing uploaded files need export"},
-    {"capability": "bundled assets", "source": "src/assets images + logo asset pointer", "outcome": "migrate", "status": "pending", "next_action": "Copy images, re-host logo"},
-    {"capability": "server functions", "source": "src/lib/publishing.functions.ts", "outcome": "migrate", "status": "pending", "next_action": "Copy with auth middleware"},
-    {"capability": "public endpoints / webhooks / schedules", "source": "none found (cron-auth helper unused)", "outcome": "none", "status": "verified", "next_action": "none"},
-    {"capability": "secrets", "source": ".env held only old backend URL/keys (platform-managed)", "outcome": "replace", "status": "verified", "next_action": "none; new Cloud provides its own"},
-    {"capability": "cutover", "source": "live app saving-is-craving-studio.lovable.app", "outcome": "pending", "status": "pending", "next_action": "Publish this project when ready"},
-    {"capability": "verification", "source": "-", "outcome": "verify", "status": "pending", "next_action": "Build, routes, sign-in, tests"}
-  ]
+ "source": "code-archive (Lovable project export: saving-is-craving-studio)",
+ "capabilities": [
+  {
+   "capability": "code",
+   "source": "TanStack Start app (routes, components, hooks, lib)",
+   "outcome": "migrate",
+   "status": "verified",
+   "next_action": "Copied; all pages load, tests pass"
+  },
+  {
+   "capability": "schema",
+   "source": "drizzle/migrations 0000-0014 (Postgres + RLS)",
+   "outcome": "migrate",
+   "status": "verified",
+   "next_action": "Recreated in Lovable Cloud from original migrations"
+  },
+  {
+   "capability": "records",
+   "source": "starter rows inside migrations; live rows not exported",
+   "outcome": "migrate",
+   "status": "pending",
+   "next_action": "Starter rows imported; live posts/offers/tips and saves need CSV export from old app"
+  },
+  {
+   "capability": "auth identities",
+   "source": "Lovable Cloud auth (email + Google OAuth)",
+   "outcome": "migrate",
+   "status": "pending",
+   "next_action": "Email, Google and Lovable sign-in enabled; existing users need export (ids + emails)"
+  },
+  {
+   "capability": "authorization",
+   "source": "user_roles, publisher_access, business_members, RLS",
+   "outcome": "migrate",
+   "status": "verified",
+   "next_action": "Roles, publisher access and RLS recreated; self-escalation blocked"
+  },
+  {
+   "capability": "uploaded file bytes",
+   "source": "private 'media' storage bucket",
+   "outcome": "migrate",
+   "status": "pending",
+   "next_action": "Private media bucket created; existing uploaded files not included in zip"
+  },
+  {
+   "capability": "bundled assets",
+   "source": "src/assets images + logo asset pointer",
+   "outcome": "migrate",
+   "status": "verified",
+   "next_action": "Images copied, logo re-hosted"
+  },
+  {
+   "capability": "server functions",
+   "source": "src/lib/publishing.functions.ts",
+   "outcome": "migrate",
+   "status": "verified",
+   "next_action": "Copied with auth middleware"
+  },
+  {
+   "capability": "public endpoints / webhooks / schedules",
+   "source": "none found (cron-auth helper unused)",
+   "outcome": "none",
+   "status": "verified",
+   "next_action": "none"
+  },
+  {
+   "capability": "secrets",
+   "source": ".env held only old backend URL/keys (platform-managed)",
+   "outcome": "replace",
+   "status": "verified",
+   "next_action": "none; new Cloud provides its own"
+  },
+  {
+   "capability": "cutover",
+   "source": "live app saving-is-craving-studio.lovable.app",
+   "outcome": "pending",
+   "status": "pending",
+   "next_action": "Publish this project, then point users/domain here"
+  },
+  {
+   "capability": "verification",
+   "source": "-",
+   "outcome": "verify",
+   "status": "verified",
+   "next_action": "Build OK, routes load, sign-up creates profile+role, save/delete works, admin page denied for normal user"
+  }
+ ]
 }

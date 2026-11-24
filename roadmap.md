@@ -8,3 +8,6 @@
 - [ ] Verify full publisher create/edit flow (blocked: no authorized publisher session; temporary test account was declined).
 - [ ] Activate super admin account (blocked: famid1345@gmail.com has not signed up and verified; verified-email assignment is already configured).
 - [x] Check desktop/mobile public pages, signed-in account, access denial, sign-out, and automated tests.
+# Move to this project
+- [x] Recreate app, database, sign-in and photo storage in this project.
+- [ ] Import existing live data and users (blocked: waiting for exports from the old app).
