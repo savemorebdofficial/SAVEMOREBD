@@ -65,7 +65,7 @@ function HomePage() {
         <CardPicker cards={cards.data ?? []} selected={selectedCards} myCards={myCards} onChange={(next) => { setSelectedCards(next); setIndex(0); }} />
       </div>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:items-start md:gap-14 lg:gap-20">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] md:items-start md:gap-14 lg:gap-20">
         <section className="md:sticky md:top-28">
           <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
             {current ? `${current.category} · ${locationName}` : locationName}
@@ -75,7 +75,7 @@ function HomePage() {
           ) : (
             <h1
               key={current?.id ?? "empty"}
-              className="font-display text-[1.7rem] leading-[1.05] font-black tracking-tight uppercase animate-in fade-in slide-in-from-bottom-2 duration-500 md:text-7xl"
+              className="font-display text-[1.7rem] leading-[1.05] font-black tracking-tight uppercase animate-in fade-in slide-in-from-bottom-2 duration-500 md:text-4xl lg:text-5xl"
             >
               {current?.headline ?? "No deals here yet"}
             </h1>
@@ -85,7 +85,7 @@ function HomePage() {
           </div>
           {current && (
             <div className="mt-8 hidden md:block">
-              <p className="max-w-md text-lg leading-relaxed text-muted-foreground">{current.body}</p>
+              <p className="max-w-md text-base leading-relaxed text-muted-foreground">{current.body}</p>
               <div className="mt-8 flex items-center gap-3">
                 <DeckButton label="Previous post" onClick={prev}><ChevronLeft /></DeckButton>
                 <DeckButton label="Next post" onClick={next}><ChevronRight /></DeckButton>
