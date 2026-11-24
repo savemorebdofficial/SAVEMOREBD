@@ -28,3 +28,17 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- App shell (dark header, mobile bottom bar, desktop top nav) lives in `src/routes/__root.tsx`; nav links come from `src/components/layout/nav-items.ts` so header and bottom bar never drift apart.
+- Public catalogue reads (posts, offers, tips, cards, places) live as query options in `src/lib/api.ts`; user saves/likes/reports in `src/hooks/use-interactions.ts` — one place per concern.
+- Shared card-filter matching lives in `src/lib/card-filters.ts` so Home and Discover apply identical multi-select logic.
+- Image columns hold a full URL or `asset:<name>` resolved by `src/lib/media.ts`, so future portals can upload real photos without code changes.
+- The database is shared with the separate Business and Super Admin portals: roles live in `user_roles` (admin/business/expert/user), businesses own offers/posts via `businesses.owner_id`, experts own tips via `experts.user_id`.
+- Section-local PublisherStudio dialogs share previews and draft/edit controls; authenticated publishing functions enumerate permitted organizations and experts so private content is scoped separately from public feeds.
+- Public catalogue queries and public read policies exclude drafts and is_example rows; imported starter content stays available to admins without being represented as live submissions.
+- PublisherAccount handles authorized organization applications, while PublisherAccessAdmin handles account invitations and expert authorization using database-enforced admin permissions.
+- Uploaded media lives in the private `media` bucket as `media:<path>` and renders through `src/components/shared/Media.tsx` signed links; public access is limited to approved, live content references, while upload owners retain access to their own files.
+- Storage policies needing private organization fields use narrowly scoped boolean security-definer helpers in `public`; direct subqueries fail against column-restricted business grants and must not be repaired by exposing private fields.
+- The app was imported from a Lovable project export; its database schema was recreated in this project's Lovable Cloud from the original migrations, so keep schema changes in new migrations rather than editing the imported ones.

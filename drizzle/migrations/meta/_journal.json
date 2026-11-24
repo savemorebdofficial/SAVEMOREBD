@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795498152281,
+      "tag": "0000_import_base_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795498262525,
+      "tag": "0001_import_publisher_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795498313295,
+      "tag": "0002_import_examples_media_storage",
+      "breakpoints": true
+    }
+  ]
+}

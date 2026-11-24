@@ -14,4 +14,17 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it.each(["/discover", "/experts", "/account", "/about", "/auth", "/reset-password"])("matches a page for %s", (path) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
+  });
+});
+
+describe("Offer detail", () => {
+  it("matches /offers/<slug> to the offer page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/offers/maldives-water-villa").at(-1)?.routeId).toBe("/offers/$slug");
+  });
 });
