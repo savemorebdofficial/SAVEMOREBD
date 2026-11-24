@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Trash2 } from "lucide-react";
 import { MediaPicker } from "@/components/shared/MediaPicker";
 import { Media } from "@/components/shared/Media";
+import { RoundPhotoPicker } from "@/components/shared/RoundPhotoPicker";
 
 /** Banks add their cards with just a name and an image — no other card details. */
 function BankCardsManager({ businessId, bank }: { businessId: string; bank: string }) {
@@ -44,6 +45,32 @@ function BankCardsManager({ businessId, bank }: { businessId: string; bank: stri
       <MediaPicker imagesOnly label="Card image" value={image} type="image" onChange={(v) => setImage(v)} />
       <Button disabled={busy} type="submit">Add card</Button>
     </form>
+  </div>;
+}
+
+/** Organization profile photo; for banks it is what people tap first to find their cards. */
+function OrganizationPhoto({ businessId, name, isBank }: { businessId: string; name: string; isBank: boolean }) {
+  const qc = useQueryClient();
+  const logo = useQuery({ queryKey: ["me", "org-logo", businessId], queryFn: async () => {
+    const { data, error } = await supabase.from("businesses").select("logo_url").eq("id", businessId).maybeSingle();
+    if (error) throw error; return data?.logo_url ?? null;
+  }});
+  const initials = name.split(/[\s-]+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
+  return <div className="mt-2 flex items-center gap-3">
+    <RoundPhotoPicker
+      value={logo.data}
+      alt={`${name} profile photo`}
+      label={`Change ${name} profile photo`}
+      className="size-14"
+      fallback={<span className="flex size-full items-center justify-center bg-header font-display text-sm font-black text-header-foreground">{initials}</span>}
+      onChange={async (v) => {
+        const { error } = await supabase.from("businesses").update({ logo_url: v }).eq("id", businessId);
+        if (error) throw error;
+        toast.success("Profile photo updated");
+        await Promise.all([qc.invalidateQueries({ queryKey: ["me", "org-logo", businessId] }), qc.invalidateQueries({ queryKey: ["bank_cards"] })]);
+      }}
+    />
+    <p className="text-xs text-muted-foreground">{isBank ? "Your bank's profile photo. People tap it first to see your cards." : "Your profile photo, shown on your posts and offers."}</p>
   </div>;
 }
 
@@ -82,7 +109,7 @@ export function PublisherAccount() {
     <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Building2 className="size-5" /> Publisher account</h2>
     {access.isError && <p role="alert" className="mt-3 text-sm text-destructive">Could not load publisher access.</p>}
     {!access.isPending && !allowed.length && <p className="mt-3 text-sm text-muted-foreground">Publisher access requires a Super Admin invitation.</p>}
-    {(access.data?.organizations ?? []).map((b) => <div key={b.id} className="mt-3 border-b border-border pb-3"><p className="font-semibold">{b.name}</p><p className="text-xs capitalize text-muted-foreground">{b.status}</p>{b.rejection_reason && <p className="mt-1 text-sm text-destructive">{b.rejection_reason}</p>}{b.status === "approved" && <div className="mt-2 flex gap-3"><Button asChild variant="link" className="px-0"><Link to="/">Posts</Link></Button><Button asChild variant="link" className="px-0"><Link to="/discover">Offers</Link></Button><Button asChild variant="link" className="px-0"><Link to="/p/$slug" params={{ slug: b.slug }}>Public page</Link></Button></div>}{b.status === "approved" && b.org_type === "bank" && <BankCardsManager businessId={b.id} bank={b.name} />}</div>)}
+    {(access.data?.organizations ?? []).map((b) => <div key={b.id} className="mt-3 border-b border-border pb-3"><p className="font-semibold">{b.name}</p><p className="text-xs capitalize text-muted-foreground">{b.status}</p><OrganizationPhoto businessId={b.id} name={b.name} isBank={b.org_type === "bank"} />{b.rejection_reason && <p className="mt-1 text-sm text-destructive">{b.rejection_reason}</p>}{b.status === "approved" && <div className="mt-2 flex gap-3"><Button asChild variant="link" className="px-0"><Link to="/">Posts</Link></Button><Button asChild variant="link" className="px-0"><Link to="/discover">Offers</Link></Button><Button asChild variant="link" className="px-0"><Link to="/p/$slug" params={{ slug: b.slug }}>Public page</Link></Button></div>}{b.status === "approved" && b.org_type === "bank" && <BankCardsManager businessId={b.id} bank={b.name} />}</div>)}
     {allowed.length > 0 && <form onSubmit={submit} className="mt-5 grid gap-3">
       <Label htmlFor="business-name">Organization name</Label><Input id="business-name" required value={name} onChange={(e) => setName(e.target.value)} />
       <Label htmlFor="business-type">Organization type</Label><select id="business-type" className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={selectedType ?? ""} onChange={(e) => { const next = types.find((t) => t === e.target.value); if (next) setType(next); }}>{availableTypes.map((t) => <option key={t} value={t}>{t.replace("_", " ")}</option>)}</select>
