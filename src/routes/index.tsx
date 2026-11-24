@@ -97,7 +97,7 @@ function HomePage() {
 
         <section aria-label="Posts" className="-mt-2 md:mt-0">
           {posts.isPending ? (
-            <Skeleton className="mx-auto aspect-[4/5] w-full max-w-md rounded-3xl" />
+            <Skeleton className="mx-auto aspect-square w-full max-w-md rounded-3xl" />
           ) : posts.isError ? (
             <Empty title="Couldn't load posts" text="Check your connection and refresh the page." />
           ) : list.length === 0 ? (
