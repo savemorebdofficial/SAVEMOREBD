@@ -55,7 +55,7 @@ function ProfilePage() {
             <div className="absolute inset-x-0 bottom-0 p-3 text-header-foreground"><p className="text-[0.65rem] font-bold text-accent">{o.saving_label}</p><h2 className="text-sm font-bold leading-tight">{o.title}</h2><p className="text-[0.65rem]">{o.price_label}</p></div>
           </Link>))}</div> : <Empty text="No live offers right now" />)}
         {tab === "posts" && (posts.length ? <div className="mx-auto grid max-w-md gap-6">{posts.map((p) => <DeckCard key={p.id} post={p} likeCounts={{}} isLiked={(id) => actions.isLiked("post", id)} onLike={(id) => actions.like.mutate({ type: "post", id })} />)}</div> : <Empty text="No posts yet" />)}
-        {tab === "cards" && (cards.length ? <div className="grid grid-cols-2 gap-4 md:grid-cols-3">{cards.map((c) => <figure key={c.id} className="overflow-hidden rounded-2xl bg-card shadow-card"><Media src={c.image_url} alt={c.name} className="aspect-[1.6] w-full" /><figcaption className="p-3 text-sm font-bold">{c.name}</figcaption></figure>)}</div> : <Empty text="No cards added yet" />)}
+        {tab === "cards" && (cards.length ? <div className="grid grid-cols-2 gap-4 md:grid-cols-3">{cards.map((c) => <figure key={c.id} className="overflow-hidden rounded-2xl bg-card shadow-card"><Media src={c.image_url} alt={c.name} zoomable className="aspect-[1.6] w-full" /><figcaption className="p-3 text-sm font-bold">{c.name}</figcaption></figure>)}</div> : <Empty text="No cards added yet" />)}
       </div>
     </div>
   );

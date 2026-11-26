@@ -108,14 +108,14 @@ export function DeckCard({
         {!muted && !preview && <ItemMenu type="post" id={post.id} className="-mr-2" />}
       </header>
       <div className="relative aspect-square w-full">
-        <Media src={post.image_url} type={post.media_type} alt={post.headline} className="absolute inset-0 size-full" />
+        <Media src={post.image_url} type={post.media_type} alt={post.headline} zoomable={!muted && !preview} className="absolute inset-0 size-full" />
         {post.bank_card && (
           <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-card/95 py-1 pr-3 pl-1 text-[0.65rem] font-bold text-foreground shadow-card">
             {post.bank_card.image_url ? <Media src={post.bank_card.image_url} alt="" className="h-5 w-8 rounded" /> : null}
             {post.bank_card.name}
           </span>
         )}
-        <div className="absolute inset-0 post-fade" />
+        <div className="pointer-events-none absolute inset-0 post-fade" />
         {!muted && (
           <div className="absolute inset-x-0 bottom-0 space-y-2 p-4">
             <div className="flex items-center justify-between gap-2">

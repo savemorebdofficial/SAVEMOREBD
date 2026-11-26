@@ -149,7 +149,7 @@ function StudioEditor({ kind, publishing }: { kind: ContentKind; publishing: Awa
       {kind !== "tip" && field("title", "Title")}
       <div className="grid gap-2 md:col-span-2"><Label htmlFor="pub-body">{kind === "tip" ? "Advice" : "Description"}</Label><Textarea id="pub-body" required rows={5} value={form.body} onChange={(e) => set("body", e.target.value)} /></div>
       {kind !== "tip" && <>
-        <div className="md:col-span-2"><MediaPicker value={form.image} type={form.mediaType} onChange={(v, t) => setForm((o) => o ? { ...o, image: v, mediaType: t } : o)} /></div>
+        <div className="md:col-span-2"><MediaPicker photoContext={kind === "post" ? "post" : "offer"} value={form.image} type={form.mediaType} onChange={(v, t) => setForm((o) => o ? { ...o, image: v, mediaType: t } : o)} /></div>
         {field("saving", "Saving label (e.g. Save ৳4,000)")}
         {select("destination", "Destination", destinations.data ?? [], true)}
       </>}

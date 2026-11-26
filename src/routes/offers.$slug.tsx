@@ -72,7 +72,7 @@ function OfferPage() {
         <ArrowLeft className="size-4" /> Discover
       </Link>
       <div className="relative mt-3 aspect-[4/3] overflow-hidden rounded-3xl shadow-card md:aspect-[16/8]">
-        <Media src={offer.image_url} type={offer.media_type} alt={offer.title} controls className="absolute inset-0 size-full" />
+        <Media src={offer.image_url} type={offer.media_type} alt={offer.title} controls zoomable className="absolute inset-0 size-full" />
         <div className="absolute top-4 left-4 flex flex-col items-start gap-2">
           {offer.offer_label && <span className="rounded-full bg-accent px-3 py-1 text-xs font-black text-accent-foreground">{offer.offer_label}</span>}
           {offer.bank_card && <CardBadge bank={offer.bank_card.name} benefit={cardBenefit} highlight={mine} className="text-xs" />}

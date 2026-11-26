@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { Media } from "./Media";
+import { useImageEditor } from "./ImageEditor";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -13,22 +14,26 @@ export function RoundPhotoPicker({ value, alt, fallback, onChange, className, la
   const { user } = useAuth();
   const id = useId();
   const [busy, setBusy] = useState(false);
+  const { edit, editor } = useImageEditor("avatar");
   const pick = async (file: File | undefined) => {
     if (!file || !user) return;
     if (!file.type.startsWith("image/")) { toast.error("Choose a photo"); return; }
     if (file.size > MAX_BYTES) { toast.error("Photo is larger than 5 MB"); return; }
     setBusy(true);
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const prepared = await edit(file);
+      if (!prepared) return;
+      if (prepared.size > MAX_BYTES) throw new Error("Adjusted photo is larger than 5 MB");
+      const ext = "png";
       const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
+      const { error } = await supabase.storage.from("media").upload(path, prepared, { contentType: prepared.type });
       if (error) throw error;
       await onChange(`media:${path}`);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Upload failed"); }
     finally { setBusy(false); }
   };
   return (
-    <label htmlFor={id} className={cn("relative block size-16 shrink-0 cursor-pointer rounded-full", className)}>
+    <><label htmlFor={id} className={cn("relative block size-16 shrink-0 cursor-pointer rounded-full", className)}>
       <span className="block size-full overflow-hidden rounded-full">
         {value ? <Media src={value} alt={alt} className="size-full" /> : fallback}
       </span>
@@ -37,6 +42,6 @@ export function RoundPhotoPicker({ value, alt, fallback, onChange, className, la
       </span>
       <span className="sr-only">{label}</span>
       <input id={id} type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
-    </label>
+    </label>{editor}</>
   );
 }

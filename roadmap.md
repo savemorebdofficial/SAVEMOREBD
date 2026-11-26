@@ -14,3 +14,7 @@
 
 # Business account contact
 - [x] Add a public email contact notice for new businesses requesting publisher accounts.
+
+# Photo adjustment
+- [ ] Add crop, zoom and reposition before photo uploads in all photo pickers.
+- [ ] Add a full-screen photo viewer with zoom and pan; verify phone and desktop interactions.

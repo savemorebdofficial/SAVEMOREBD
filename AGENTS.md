@@ -31,6 +31,9 @@ use the editor.
 
 ## Project rules
 
+- Photo upload pickers share ImageEditor and context-based framing in image-editing.ts; one crop implementation keeps avatars, posts, offers and cards consistent.
+- Media enables its lazy zoom viewer explicitly outside navigation and selection controls; expand actions must not replace card selection or offer navigation.
+
 - App shell (dark header, mobile bottom bar, desktop top nav) lives in `src/routes/__root.tsx`; nav links come from `src/components/layout/nav-items.ts` so header and bottom bar never drift apart.
 - Public catalogue reads (posts, offers, tips, cards, places) live as query options in `src/lib/api.ts`; user saves/likes/reports in `src/hooks/use-interactions.ts` — one place per concern.
 - Shared card-filter matching lives in `src/lib/card-filters.ts` so Home and Discover apply identical multi-select logic.

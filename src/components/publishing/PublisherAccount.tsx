@@ -42,7 +42,7 @@ function BankCardsManager({ businessId, bank }: { businessId: string; bank: stri
     <div className="mt-2 grid grid-cols-2 gap-2">{(cards.data ?? []).map((c) => <div key={c.id} className="relative overflow-hidden rounded-xl bg-card shadow-card"><Media src={c.image_url} alt={c.name} className="aspect-[1.6] w-full" /><p className="truncate p-2 text-xs font-bold">{c.name}</p><button type="button" aria-label={`Remove ${c.name}`} onClick={() => remove(c.id)} className="absolute top-1 right-1 rounded-full bg-background/90 p-1"><Trash2 className="size-3.5 text-destructive" /></button></div>)}</div>
     <form onSubmit={add} className="mt-3 grid gap-2">
       <Label htmlFor={`card-${businessId}`}>Card name</Label><Input id={`card-${businessId}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Platinum Visa" />
-      <MediaPicker imagesOnly label="Card image" value={image} type="image" onChange={(v) => setImage(v)} />
+      <MediaPicker imagesOnly photoContext="card" label="Card image" value={image} type="image" onChange={(v) => setImage(v)} />
       <Button disabled={busy} type="submit">Add card</Button>
     </form>
   </div>;
