@@ -135,6 +135,10 @@ function AuthPage() {
               <button type="button" className="font-semibold underline-offset-2 hover:underline" onClick={() => setMode("signin")}>Already have an account? Sign in</button>
             )}
           </div>
+          <p className="mt-8 rounded-2xl bg-secondary p-4 text-center text-sm text-muted-foreground">
+            Are you a business or bank? To partner with us and request a publisher account, email{" "}
+            <a href="mailto:savemorebdofficial@gmail.com" className="font-semibold text-foreground underline underline-offset-2">savemorebdofficial@gmail.com</a>.
+          </p>
         </>
       )}
     </div>

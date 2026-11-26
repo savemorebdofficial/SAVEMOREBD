@@ -67,6 +67,14 @@ function AboutPage() {
         <p className="text-sm text-header-muted">Creator of Save More</p>
       </section>
 
+      <section aria-labelledby="partner-heading" className="mt-10">
+        <h2 id="partner-heading" className="font-display text-sm font-black tracking-widest text-muted-foreground uppercase">Partner with Save More</h2>
+        <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+          If you are a business, hotel, resort, airline or bank looking to feature offers, contact us at{" "}
+          <a href="mailto:savemorebdofficial@gmail.com" className="font-semibold text-foreground underline underline-offset-2">savemorebdofficial@gmail.com</a>.
+        </p>
+      </section>
+
       <Button asChild className="mt-8 h-11 rounded-full bg-accent px-6 text-accent-foreground hover:bg-accent/90">
         <Link to="/discover">Start saving</Link>
       </Button>

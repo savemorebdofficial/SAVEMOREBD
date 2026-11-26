@@ -13,4 +13,4 @@
 - [ ] Import existing live data and users (blocked: waiting for exports from the old app).
 
 # Business account contact
-- [ ] Add a public email contact notice for new businesses requesting publisher accounts (thread `3cf60209-d44c-4b86-8af5-d1ae8a8b6f00`; blocked: waiting for the public contact email).
+- [x] Add a public email contact notice for new businesses requesting publisher accounts.
