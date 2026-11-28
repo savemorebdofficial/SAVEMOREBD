@@ -13,13 +13,14 @@ import { useAuth } from "@/hooks/use-auth";
 import { getPublisherItems, getPublishingContext } from "@/lib/publishing.functions";
 import { canEdit, canPublish, publicContent, type ContentKind } from "@/lib/publishing-rules";
 import { supabase } from "@/integrations/supabase/client";
-import { destinationsQuery, bankCardsQuery, postCategories } from "@/lib/api";
+import { bankCardsQuery, postCategories } from "@/lib/api";
 import { DeckCard } from "@/components/home/PostDeck";
 import { resolveImage } from "@/lib/media";
 import { Media } from "@/components/shared/Media";
 import { MediaPicker } from "@/components/shared/MediaPicker";
 import { LinkText } from "@/components/shared/LinkText";
 import { CardPicker } from "@/components/shared/CardPicker";
+import { DestinationPicker } from "@/components/publishing/DestinationPicker";
 
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
 const taka = (v: string) => (v ? `৳${Number(v).toLocaleString("en-US")}` : "");
@@ -76,7 +77,6 @@ function StudioEditor({ kind, publishing }: { kind: ContentKind; publishing: Awa
   const { user } = useAuth();
   const listFn = useServerFn(getPublisherItems);
   const list = useQuery({ queryKey: ["me", "publisher-items", kind, user?.id], queryFn: () => listFn({ data: { kind } }) });
-  const destinations = useQuery(destinationsQuery);
   const cards = useQuery(bankCardsQuery);
   const owners = kind === "tip" ? publishing.experts : publishing.businesses;
   const [form, setForm] = useState<Form | null>(null);
@@ -91,6 +91,7 @@ function StudioEditor({ kind, publishing }: { kind: ContentKind; publishing: Awa
       qc.invalidateQueries({ queryKey: ["me", "publisher-items", kind] }),
       qc.invalidateQueries({ queryKey: [kind === "post" ? "posts" : kind === "offer" ? "offers" : "tips"] }),
       qc.invalidateQueries({ queryKey: ["offer"] }),
+      qc.invalidateQueries({ queryKey: ["destinations"] }),
     ]);
   };
   const save = async (published: boolean) => {
@@ -153,7 +154,7 @@ function StudioEditor({ kind, publishing }: { kind: ContentKind; publishing: Awa
       {kind !== "tip" && <>
         <div className="md:col-span-2"><MediaPicker photoContext={kind === "post" ? "post" : "offer"} value={form.image} type={form.mediaType} onChange={(v, t) => setForm((o) => o ? { ...o, image: v, mediaType: t } : o)} /></div>
         {field("saving", "Saving label (e.g. Save ৳4,000)")}
-        {select("destination", "Destination", destinations.data ?? [], true)}
+        <DestinationPicker businessId={form.owner} value={form.destination} onChange={(id) => set("destination", id)} disabled={busy} />
       </>}
       {kind === "post" && <>{field("valid", "Show until (end date)", "date", false)}{field("link", "Link (optional)", "url", false)}{cardField("Promote a bank card (optional)")}</>}
       {kind === "post" && select("category", "Category", postCategories.filter((c) => c !== "All posts").map((c) => ({ id: c, name: c })))}

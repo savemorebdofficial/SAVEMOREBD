@@ -41,6 +41,7 @@ use the editor.
 - Image columns hold a full URL or `asset:<name>` resolved by `src/lib/media.ts`, so future portals can upload real photos without code changes.
 - The database is shared with the separate Business and Super Admin portals: roles live in `user_roles` (admin/business/expert/user), businesses own offers/posts via `businesses.owner_id`, experts own tips via `experts.user_id`.
 - Section-local PublisherStudio dialogs share previews and draft/edit controls; authenticated publishing functions enumerate permitted organizations and experts so private content is scoped separately from public feeds.
+- Publisher destination choices and creation use authenticated destination functions with organization-role checks; privileged catalogue access includes draft-only places without exposing them in visitor filters, and normalized identity prevents duplicate custom places.
 - Public catalogue queries and public read policies exclude drafts and is_example rows; imported starter content stays available to admins without being represented as live submissions.
 - PublisherAccount handles authorized organization applications, while PublisherAccessAdmin handles account invitations and expert authorization using database-enforced admin permissions.
 - Uploaded media lives in the private `media` bucket as `media:<path>` and renders through `src/components/shared/Media.tsx` signed links; public access is limited to approved, live content references, while upload owners retain access to their own files.
