@@ -3,7 +3,24 @@ import { supabase } from "@/integrations/supabase/client";
 
 /* Public catalogue reads. Row-level rules only return published content. */
 
-export const postCategories = ["All posts", "Budget trips", "Card & cashback", "Hotels", "Flights"] as const;
+export const postCategories = [
+  "All posts",
+  "Budget trips",
+  "Card & cashback",
+  "Hotels",
+  "Flights",
+  "Resorts",
+  "Restaurants & cafés",
+  "Tours & packages",
+  "Transport",
+  "Activities & attractions",
+  "Shopping",
+  "Entertainment",
+  "Wellness & spas",
+  "Travel essentials",
+  "Visa & travel services",
+  "Other",
+] as const;
 export type PostCategory = (typeof postCategories)[number];
 
 export const offerTags = [
