@@ -19,6 +19,7 @@ import { resolveImage } from "@/lib/media";
 import { Media } from "@/components/shared/Media";
 import { MediaPicker } from "@/components/shared/MediaPicker";
 import { LinkText } from "@/components/shared/LinkText";
+import { CardPicker } from "@/components/shared/CardPicker";
 
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
 const taka = (v: string) => (v ? `৳${Number(v).toLocaleString("en-US")}` : "");
@@ -138,6 +139,7 @@ function StudioEditor({ kind, publishing }: { kind: ContentKind; publishing: Awa
   };
   const field = (key: keyof Form, label: string, type = "text", required = true) => <div className="grid gap-2"><Label htmlFor={`pub-${key}`}>{label}</Label><Input id={`pub-${key}`} type={type} required={required} value={String(form?.[key] ?? "")} onChange={(e) => set(key, e.target.value)} /></div>;
   const select = (key: keyof Form, label: string, options: { id: string; name: string }[], optional = false) => <div className="grid gap-2"><Label htmlFor={`pub-${key}`}>{label}</Label><select id={`pub-${key}`} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={String(form?.[key] ?? "")} onChange={(e) => set(key, e.target.value)}>{optional && <option value="">None</option>}{options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></div>;
+  const cardField = (label: string) => <div className="grid min-w-0 gap-2"><Label>{label}</Label><div className="min-w-0"><CardPicker cards={cards.data ?? []} selected={new Set(form?.card ? [form.card] : [])} onChange={(next) => set("card", [...next][0] ?? "")} mode="single" label="Choose card" doneLabel="Done" disabled={busy} /></div></div>;
   if (form) return <>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Button variant="ghost" disabled={busy} onClick={() => { if (confirm("Discard unsaved changes?")) { setForm(null); setPreview(false); } }}><ArrowLeft className="size-4" /> All {labels[kind]}s</Button>
@@ -153,7 +155,7 @@ function StudioEditor({ kind, publishing }: { kind: ContentKind; publishing: Awa
         {field("saving", "Saving label (e.g. Save ৳4,000)")}
         {select("destination", "Destination", destinations.data ?? [], true)}
       </>}
-      {kind === "post" && <>{field("valid", "Show until (end date)", "date", false)}{field("link", "Link (optional)", "url", false)}{select("card", "Promote a bank card (optional)", cards.data ?? [], true)}</>}
+      {kind === "post" && <>{field("valid", "Show until (end date)", "date", false)}{field("link", "Link (optional)", "url", false)}{cardField("Promote a bank card (optional)")}</>}
       {kind === "post" && select("category", "Category", postCategories.filter((c) => c !== "All posts").map((c) => ({ id: c, name: c })))}
       {kind === "offer" && <>
         <h3 className="font-display text-lg font-bold md:col-span-2">Prices & numbers (৳)</h3>
@@ -166,7 +168,7 @@ function StudioEditor({ kind, publishing }: { kind: ContentKind; publishing: Awa
         {field("location", "Area / city")}{field("address", "Full address", "text", false)}
         {field("booking", "Booking link", "url", false)}{field("badge", "Offer badge", "text", false)}
         {field("tags", "Tags, comma separated", "text", false)}
-        {select("card", "Eligible card", cards.data ?? [], true)}
+        {cardField("Eligible card")}
         <div className="grid gap-2 md:col-span-2"><Label htmlFor="pub-terms">Terms & conditions</Label><Textarea id="pub-terms" required value={form.terms} onChange={(e) => set("terms", e.target.value)} /></div>
         {field("eligibility", "Who can use it")}{field("contact", "Contact")}
       </>}

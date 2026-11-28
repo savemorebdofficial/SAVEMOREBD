@@ -37,6 +37,7 @@ use the editor.
 - App shell (dark header, mobile bottom bar, desktop top nav) lives in `src/routes/__root.tsx`; nav links come from `src/components/layout/nav-items.ts` so header and bottom bar never drift apart.
 - Public catalogue reads (posts, offers, tips, cards, places) live as query options in `src/lib/api.ts`; user saves/likes/reports in `src/hooks/use-interactions.ts` — one place per concern.
 - Shared card-filter matching lives in `src/lib/card-filters.ts` so Home and Discover apply identical multi-select logic.
+- All card selection uses the shared CardPicker with bank-first search; publishing uses single selection while filters and My Cards use multiple selection to preserve existing data contracts.
 - Image columns hold a full URL or `asset:<name>` resolved by `src/lib/media.ts`, so future portals can upload real photos without code changes.
 - The database is shared with the separate Business and Super Admin portals: roles live in `user_roles` (admin/business/expert/user), businesses own offers/posts via `businesses.owner_id`, experts own tips via `experts.user_id`.
 - Section-local PublisherStudio dialogs share previews and draft/edit controls; authenticated publishing functions enumerate permitted organizations and experts so private content is scoped separately from public feeds.

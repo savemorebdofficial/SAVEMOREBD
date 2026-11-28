@@ -34,3 +34,16 @@ export function searchByName<T extends { name: string; country?: string | null }
   if (!q) return [...items];
   return items.filter((i) => `${i.name} ${i.country ?? ""}`.toLowerCase().includes(q));
 }
+
+export function searchBankGroups<T extends BankCardRow>(groups: readonly BankGroup<T>[], query: string): BankGroup<T>[] {
+  const q = query.trim().toLowerCase();
+  return groups.filter((g) => !q || g.bank.toLowerCase().includes(q) || g.cards.some((c) => c.name.toLowerCase().includes(q)));
+}
+
+export function toggleCardSelection(selected: ReadonlySet<string>, id: string, mode: "single" | "multiple"): Set<string> {
+  if (mode === "single") return selected.has(id) ? new Set() : new Set([id]);
+  const next = new Set(selected);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+}

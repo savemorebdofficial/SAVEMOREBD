@@ -18,3 +18,6 @@
 # Photo adjustment
 - [ ] Add crop, zoom and reposition before photo uploads in all photo pickers.
 - [ ] Add a full-screen photo viewer with zoom and pan; verify phone and desktop interactions.
+
+# Consistent card selection
+- [x] Use Home's searchable bank-first card chooser for publisher posts, offers, and My Cards (thread a9616447-5ba3-4ce7-a3a6-ebc98de3b066).
