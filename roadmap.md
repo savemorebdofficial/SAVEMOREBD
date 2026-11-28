@@ -21,3 +21,6 @@
 
 # Consistent card selection
 - [x] Use Home's searchable bank-first card chooser for publisher posts, offers, and My Cards (thread a9616447-5ba3-4ce7-a3a6-ebc98de3b066).
+
+# Custom destinations
+- [ ] Let authorized post and offer uploaders enter their own destination; verify saving and later selection (thread d6c77a25-c435-4ce5-a1f6-2d67e7ed40aa).
