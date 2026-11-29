@@ -8,7 +8,7 @@ import { BankLogo } from "./BankLogo";
 import { Media } from "./Media";
 
 /** One button that opens a list of banks; tap a bank to pick its cards. Several cards from several banks can be chosen. */
-export function CardPicker({ cards, selected, onChange, myCards = new Set<string>(), label = "Cards", mode = "multiple", doneLabel = "Show results", disabled = false }: { cards: readonly BankCardRow[]; selected: ReadonlySet<string>; onChange: (next: Set<string>) => void; myCards?: ReadonlySet<string>; label?: string; mode?: "single" | "multiple"; doneLabel?: string; disabled?: boolean }) {
+export function CardPicker({ cards, selected, onChange, myCards = new Set<string>(), label = "Cards", mode = "multiple", doneLabel = "Show results", disabled = false, showCount = true }: { cards: readonly BankCardRow[]; selected: ReadonlySet<string>; onChange: (next: Set<string>) => void; myCards?: ReadonlySet<string>; label?: string; mode?: "single" | "multiple"; doneLabel?: string; disabled?: boolean; showCount?: boolean }) {
   const [open, setOpen] = useState(false);
   const [bank, setBank] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -26,7 +26,7 @@ export function CardPicker({ cards, selected, onChange, myCards = new Set<string
       <SheetTrigger asChild>
       <Button type="button" variant="outline" disabled={disabled} className={cn("max-w-full h-9 gap-1.5 rounded-full px-3.5 text-xs font-bold", selected.size ? "border-header bg-header text-header-foreground" : "border-outline-strong bg-card text-foreground hover:bg-muted")}>
         <CreditCard className="size-4 shrink-0" />
-        <span className="min-w-0 truncate">{selected.size ? mode === "single" ? `${selectedCard?.bank ?? ""} · ${selectedCard?.name ?? "Selected card"}` : `${selected.size} ${selected.size === 1 ? "card" : "cards"}` : label}</span>
+        <span className="min-w-0 truncate">{selected.size && showCount ? mode === "single" ? `${selectedCard?.bank ?? ""} · ${selectedCard?.name ?? "Selected card"}` : `${selected.size} ${selected.size === 1 ? "card" : "cards"}` : label}</span>
         <ChevronDown className="size-4 shrink-0" />
       </Button>
       </SheetTrigger>

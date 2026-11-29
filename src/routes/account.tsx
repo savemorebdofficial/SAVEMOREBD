@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CreditCard, LogOut, MapPin, Pencil, ShieldCheck } from "lucide-react";
+import { CreditCard, LogOut, MapPin, Pencil, ShieldCheck, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +20,7 @@ import { PublisherAccount } from "@/components/publishing/PublisherAccount";
 import { Media } from "@/components/shared/Media";
 import { RoundPhotoPicker } from "@/components/shared/RoundPhotoPicker";
 import { CardPicker } from "@/components/shared/CardPicker";
+import { selectedWalletCards } from "@/lib/account-identity";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
@@ -106,7 +107,7 @@ function SignedInAccount({ userId, email }: { userId: string; email: string }) {
                     const { error } = await supabase.from("profiles").update({ avatar_url: v }).eq("id", userId);
                     if (error) throw error;
                     toast("Profile photo updated");
-                    await qc.invalidateQueries({ queryKey: ["me", "profile"] });
+                    await qc.invalidateQueries();
                   }}
                 />
                 <div className="min-w-0 flex-1">
@@ -144,7 +145,7 @@ function ProfileForm({ userId, initial, onDone }: { userId: string; initial: { d
       const { error } = await supabase.from("profiles").update({ display_name: name.trim() || null, city: city.trim() || null }).eq("id", userId);
       if (error) throw error;
     },
-    onSuccess: () => { toast("Profile updated"); qc.invalidateQueries({ queryKey: ["me", "profile"] }); onDone(); },
+    onSuccess: () => { toast("Profile updated"); qc.invalidateQueries(); onDone(); },
     onError: () => toast.error("Couldn't save your profile"),
   });
   return (
@@ -170,6 +171,16 @@ function MyCards() {
   const qc = useQueryClient();
   const cards = useQuery(bankCardsQuery);
   const mine = useMyCards();
+  const wallet = useQuery({
+    queryKey: ["me", "wallet", user?.id], enabled: !!user,
+    queryFn: async () => {
+      if (!user) return [];
+      const { data, error } = await supabase.from("user_cards").select("bank_card:bank_cards(id,name,bank,image_url)").eq("user_id", user.id).order("created_at").limit(100);
+      if (error) throw error;
+      return (data ?? []).flatMap((row) => row.bank_card ? [row.bank_card] : []);
+    },
+  });
+  const displayed = selectedWalletCards([...new Map([...(wallet.data ?? []), ...(cards.data ?? [])].map((card) => [card.id, card])).values()], mine);
   const toggle = useMutation({
     mutationFn: async (id: string) => {
       if (!user) return;
@@ -179,13 +190,21 @@ function MyCards() {
       const { error } = await q;
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["me", "cards"] }),
+    onSuccess: async () => { await Promise.all([qc.invalidateQueries({ queryKey: ["me", "cards"] }), qc.invalidateQueries({ queryKey: ["me", "wallet"] })]); },
     onError: () => toast.error("Couldn't update your cards"),
   });
   return (
     <section aria-labelledby="cards-heading" className="rounded-3xl border border-outline-strong bg-card p-5">
       <h2 id="cards-heading" className="flex items-center gap-2 font-display text-lg font-bold"><CreditCard className="size-5" /> My Cards</h2>
       <p className="mt-1 text-xs text-muted-foreground">We only store the card type — never numbers or PINs.</p>
+      {displayed.length > 0 && <ul aria-label="Your saved cards" className="mt-4 grid grid-cols-2 gap-3">
+        {displayed.map((card) => <li key={card.id} className="relative min-w-0">
+          {card.image_url ? <Media src={card.image_url} alt={`${card.bank} ${card.name}`} className="aspect-[1.6] w-full rounded-md object-contain" /> : <div className="flex aspect-[1.6] items-center justify-center rounded-md bg-muted"><CreditCard className="size-8 text-muted-foreground" /></div>}
+          <p className="mt-2 break-words text-sm font-semibold">{card.name}</p><p className="break-words text-xs text-muted-foreground">{card.bank}</p>
+          <Button size="icon" variant="secondary" disabled={toggle.isPending} aria-label={`Remove ${card.name} from My Cards`} title={`Remove ${card.name}`} className="absolute right-1 top-1 size-7 rounded-full" onClick={() => toggle.mutate(card.id)}><X className="size-4" /></Button>
+        </li>)}
+      </ul>}
+      {wallet.isError && <p role="alert" className="mt-3 text-sm text-destructive">Could not load your cards.</p>}
       <div className="mt-4">
         <CardPicker
           cards={cards.data ?? []}
@@ -196,7 +215,8 @@ function MyCards() {
               for (const id of changed) await toggle.mutateAsync(id);
             })().catch(() => {});
           }}
-          label="Choose your cards"
+          label={mine.size ? "Add more cards" : "Add cards"}
+          showCount={false}
           doneLabel="Done"
           disabled={toggle.isPending}
         />

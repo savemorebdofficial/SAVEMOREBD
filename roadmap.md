@@ -1,4 +1,5 @@
 # Publishing readiness
+- [ ] Unify publisher/expert identity, prevent duplicate publisher accounts, remove repeated setup and display saved card images; verify signed-in flows.
 - [x] Let visitors filter Home posts and Discover offers by multiple bank cards or all cards they carry, without adding a public card directory.
 - [x] Use the same floating publisher + button on Home, Discover, and Experts.
 - [x] Add section-specific publishing, previews, drafts, and later editing for posts, offers, and advice.

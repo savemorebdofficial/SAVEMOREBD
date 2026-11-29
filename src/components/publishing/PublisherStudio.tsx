@@ -148,7 +148,7 @@ function StudioEditor({ kind, publishing }: { kind: ContentKind; publishing: Awa
     </div>
     {preview ? <div className="mx-auto w-full max-w-md py-5"><ContentPreview kind={kind} form={form} publishing={publishing} /></div> :
     <form id="publisher-form" onSubmit={(e) => { e.preventDefault(); void save(true); }} className="grid gap-5 py-4 md:grid-cols-2">
-      {select("owner", kind === "tip" ? "Expert" : "Publisher", owners)}
+      {publishing.admin && owners.length > 1 && select("owner", kind === "tip" ? "Expert" : "Publisher", owners)}
       {kind !== "tip" && field("title", "Title")}
       <div className="grid gap-2 md:col-span-2"><Label htmlFor="pub-body">{kind === "tip" ? "Advice" : "Description"}</Label><Textarea id="pub-body" required rows={5} value={form.body} onChange={(e) => set("body", e.target.value)} /></div>
       {kind !== "tip" && <>
