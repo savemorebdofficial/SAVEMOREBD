@@ -6,6 +6,9 @@ import { PostDeck } from "@/components/home/PostDeck";
 import { FilterMenu } from "@/components/home/FilterMenu";
 import { bankCardsQuery, destinationsQuery, likeCountsQuery, postCategories, postsQuery, type PostCategory } from "@/lib/api";
 import { matchesSelectedCards } from "@/lib/card-filters";
+import { useNearMe } from "@/hooks/use-near-me";
+import { NearMeBar } from "@/components/near-me/NearMeBar";
+import { nearestBranch, sortByDistance } from "@/lib/geo";
 import { useInteractionActions } from "@/hooks/use-interactions";
 import { useMyCards } from "@/hooks/use-my-cards";
 import { PlacePicker } from "@/components/shared/PlacePicker";
@@ -37,19 +40,19 @@ function HomePage() {
   const destinations = useQuery(destinationsQuery);
   const cards = useQuery(bankCardsQuery);
   const myCards = useMyCards();
+  const near = useNearMe();
   const likes = useQuery(likeCountsQuery("post"));
   const { like, isLiked } = useInteractionActions();
 
-  const list = useMemo(
-    () =>
-      (posts.data ?? []).filter(
+  const list = useMemo(() => {
+    const filtered = (posts.data ?? []).filter(
         (p) =>
           (category === "All posts" || p.category === category) &&
           (location === "all" || p.destination_id === location) &&
           matchesSelectedCards(p.bank_card?.id, selectedCards),
-      ),
-    [posts.data, category, location, selectedCards],
-  );
+      );
+    return near.origin ? sortByDistance(filtered, (p) => nearestBranch(near.origin, p.business?.locations ?? [])?.km ?? null, near.maxKm) : filtered;
+  }, [posts.data, category, location, selectedCards, near.origin, near.maxKm]);
   const safeIndex = list.length ? index % list.length : 0;
   const current = list[safeIndex];
   const next = () => setIndex((i) => (i + 1) % Math.max(list.length, 1));
@@ -60,6 +63,7 @@ function HomePage() {
   return (
     <div className="mx-auto max-w-6xl px-5 pt-4 md:px-8 md:pt-12">
       <PublisherStudio kind="post" floating />
+      <NearMeBar />
       <div className="mb-4 flex flex-wrap items-center gap-2 md:mb-8">
         <PlacePicker places={destinations.data ?? []} value={location} onChange={(id) => { setLocation(id); setIndex(0); }} />
         <CardPicker cards={cards.data ?? []} selected={selectedCards} myCards={myCards} onChange={(next) => { setSelectedCards(next); setIndex(0); }} />

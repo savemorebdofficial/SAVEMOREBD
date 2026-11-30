@@ -15,6 +15,8 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/use-auth";
+import { NearMeProvider } from "@/hooks/use-near-me";
+import { NearMeDialogs } from "@/components/near-me/NearMeDialogs";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -139,6 +141,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+      <NearMeProvider>
       <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip">
         <SiteHeader />
         <main className="flex-1 pb-24 md:pb-16">
@@ -148,6 +151,8 @@ function RootComponent() {
         <BottomNav />
       </div>
       <Toaster position="top-center" />
+      <NearMeDialogs />
+      </NearMeProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

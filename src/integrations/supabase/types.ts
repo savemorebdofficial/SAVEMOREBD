@@ -76,6 +76,36 @@ export type Database = {
           },
         ]
       }
+      bd_places: {
+        Row: {
+          city: string
+          id: string
+          kind: string
+          latitude: number
+          longitude: number
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          city: string
+          id?: string
+          kind?: string
+          latitude: number
+          longitude: number
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          city?: string
+          id?: string
+          kind?: string
+          latitude?: number
+          longitude?: number
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       business_invitations: {
         Row: {
           accepted_at: string | null
@@ -113,6 +143,56 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "business_invitations_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_locations: {
+        Row: {
+          address: string | null
+          area: string | null
+          business_id: string
+          city: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          is_main: boolean
+          label: string
+          latitude: number | null
+          longitude: number | null
+        }
+        Insert: {
+          address?: string | null
+          area?: string | null
+          business_id: string
+          city?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_main?: boolean
+          label?: string
+          latitude?: number | null
+          longitude?: number | null
+        }
+        Update: {
+          address?: string | null
+          area?: string | null
+          business_id?: string
+          city?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_main?: boolean
+          label?: string
+          latitude?: number | null
+          longitude?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_locations_business_id_fkey"
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
@@ -347,6 +427,36 @@ export type Database = {
           },
           {
             foreignKeyName: "offer_cards_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offer_locations: {
+        Row: {
+          location_id: string
+          offer_id: string
+        }
+        Insert: {
+          location_id: string
+          offer_id: string
+        }
+        Update: {
+          location_id?: string
+          offer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offer_locations_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "business_locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offer_locations_offer_id_fkey"
             columns: ["offer_id"]
             isOneToOne: false
             referencedRelation: "offers"

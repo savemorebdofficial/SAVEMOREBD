@@ -51,7 +51,7 @@ export const bankCardsQuery = queryOptions({
 });
 
 const postSelect =
-  "id, headline, body, image_url, media_type, category, saved_label, posted_at, valid_until, link_url, destination_id, bank_card:bank_cards(id, bank, name, image_url), business:businesses(id, slug, name, kind, logo_url, verified)";
+  "id, headline, body, image_url, media_type, category, saved_label, posted_at, valid_until, link_url, destination_id, bank_card:bank_cards(id, bank, name, image_url), business:businesses(id, slug, name, kind, logo_url, verified, locations:business_locations(id, label, city, area, latitude, longitude, is_active))";
 
 export const postsQuery = queryOptions({
   queryKey: ["posts"],
@@ -69,7 +69,7 @@ export const postsQuery = queryOptions({
 export type PostRow = Awaited<ReturnType<typeof postsQuery.queryFn & {}>>[number];
 
 const offerSelect =
-  "id, slug, title, location, offer_label, price_label, saving_label, image_url, media_type, tags, description, terms, eligibility, contact, valid_until, valid_from, original_price_bdt, offer_price_bdt, discount_percent, max_discount_bdt, min_spend_bdt, address, booking_url, nights, guests, destination_id, bank_card:bank_cards!offers_bank_card_id_fkey(id, slug, bank, name, network, image_url), business:businesses(id, slug, name, kind, logo_url, verified)";
+  "id, slug, title, location, offer_label, price_label, saving_label, image_url, media_type, tags, description, terms, eligibility, contact, valid_until, valid_from, original_price_bdt, offer_price_bdt, discount_percent, max_discount_bdt, min_spend_bdt, address, booking_url, nights, guests, destination_id, bank_card:bank_cards!offers_bank_card_id_fkey(id, slug, bank, name, network, image_url), business:businesses(id, slug, name, kind, logo_url, verified), offer_locations(location:business_locations(id, label, city, area, latitude, longitude, is_active))";
 
 export const offersQuery = queryOptions({
   queryKey: ["offers"],
@@ -130,3 +130,10 @@ export const businessProfileQuery = (slug: string) =>
       return { business: data, posts: must(posts), offers: must(offers), cards: must(cards) };
     },
   });
+
+export const bdPlacesQuery = queryOptions({
+  queryKey: ["bd_places"],
+  queryFn: async () => must(await supabase.from("bd_places").select("id, name, city, kind, latitude, longitude").order("sort_order")),
+  staleTime: 60 * 60_000,
+});
+export type BdPlace = Awaited<ReturnType<typeof bdPlacesQuery.queryFn & {}>>[number];

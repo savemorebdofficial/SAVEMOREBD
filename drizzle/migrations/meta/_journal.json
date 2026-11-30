@@ -29,6 +29,13 @@
       "when": 1795928411660,
       "tag": "0003_single_account_publishing_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796027631659,
+      "tag": "0004_near_me_locations",
+      "breakpoints": true
     }
   ]
 }

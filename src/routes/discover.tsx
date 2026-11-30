@@ -12,6 +12,9 @@ import { cn } from "@/lib/utils";
 import { PublisherStudio } from "@/components/publishing/PublisherStudio";
 import { CardPicker } from "@/components/shared/CardPicker";
 import { matchesSelectedCards } from "@/lib/card-filters";
+import { useNearMe } from "@/hooks/use-near-me";
+import { NearMeBar } from "@/components/near-me/NearMeBar";
+import { formatKm, offerDistance, sortByDistance } from "@/lib/geo";
 
 export const Route = createFileRoute("/discover")({
   head: () => ({
@@ -34,11 +37,12 @@ function DiscoverPage() {
   const offers = useQuery(offersQuery);
   const cards = useQuery(bankCardsQuery);
   const myCards = useMyCards();
+  const near = useNearMe();
 
   const toggle = (f: string) => setActive((cur) => (cur.includes(f) ? cur.filter((x) => x !== f) : [...cur, f]));
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (offers.data ?? [])
+    const filtered = (offers.data ?? [])
       .filter(
         (d) =>
           (!q || `${d.title} ${d.location} ${d.bank_card?.bank ?? ""} ${d.business?.name ?? ""}`.toLowerCase().includes(q)) &&
@@ -46,7 +50,9 @@ function DiscoverPage() {
           matchesSelectedCards(d.bank_card?.id, selectedCards),
       )
       .sort((a, b) => Number(myCards.has(b.bank_card?.id ?? "")) - Number(myCards.has(a.bank_card?.id ?? "")));
-  }, [offers.data, query, active, selectedCards, myCards]);
+    const located = filtered.map((d) => ({ d, dist: offerDistance(near.origin, d.offer_locations) }));
+    return near.origin ? sortByDistance(located, (x) => x.dist.km, near.maxKm) : located;
+  }, [offers.data, query, active, selectedCards, myCards, near.origin, near.maxKm]);
 
   const filtering = active.length > 0 || selectedCards.size > 0;
 
@@ -112,6 +118,7 @@ function DiscoverPage() {
       </section>
 
       <section aria-label="Offers" className="mx-auto max-w-6xl px-5 pt-10 md:px-8">
+        <NearMeBar />
         <PublisherStudio kind="offer" floating />
         {offers.isPending ? (
           <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
@@ -124,7 +131,7 @@ function DiscoverPage() {
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-x-5 gap-y-6 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
-            {results.map((d) => {
+            {results.map(({ d, dist }) => {
               const mine = myCards.has(d.bank_card?.id ?? "");
               return (
                 <Link
@@ -148,6 +155,9 @@ function DiscoverPage() {
                     <p className="text-[0.65rem] font-bold text-accent">{d.saving_label}</p>
                     <h2 className="text-sm leading-tight font-bold md:text-base">{d.title}</h2>
                     <p className="mt-0.5 text-[0.65rem] text-header-foreground/80 md:text-xs">{d.location} · {d.price_label}</p>
+                    {near.origin && (dist.km != null
+                      ? <p className="mt-0.5 text-[0.65rem] font-bold md:text-xs">{formatKm(dist.km)}{dist.branch ? ` · ${dist.branch.label}` : ""}{dist.others > 0 ? ` · Also at ${dist.others} more location${dist.others > 1 ? "s" : ""}` : ""}</p>
+                      : dist.branch?.city ? <p className="mt-0.5 text-[0.65rem] font-bold md:text-xs">{dist.branch.city}</p> : null)}
                   </div>
                 </Link>
               );
